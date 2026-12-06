@@ -116,11 +116,12 @@ export class Workbench {
    * that" should mean the last thing that was said, not the whole session.
    */
   run<T>(
-    options: { actor: Actor; summary?: string; prompt?: string },
+    options: { id?: string; actor: Actor; summary?: string; prompt?: string },
     work: (session: Session, ctx: Context) => T,
   ): T {
     const ctx = this.context();
     const turnOptions: TurnOptions = {
+      id: options.id,
       branchId: ctx.branchId,
       actor: options.actor,
       summary: options.summary,

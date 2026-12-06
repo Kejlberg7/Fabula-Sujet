@@ -92,6 +92,39 @@ claude mcp add fabula -- npx -y tsx /Users/kejlberg/Fabula-Sujet/src/mcp/server.
 
 Set `FS_DATABASE_URL` to use a database other than `./fabula.db`. MCP tool names and the UI are Danish; internal identifiers and code are English. The server includes tools for creating, reading, editing, deleting, undoing, branching, reviewing, and exporting story data. Prose writes always require the author's approval.
 
+## Connecting Wayline
+
+The connector runs on the computer with the Fabula database. It contacts an
+updated Wayline workspace over HTTPS and uses the same book, branch and
+history as the desktop. It supports scoped story and writing-desk reads and
+direct requests to create people, plot threads, scenes and events.
+
+Set up Wayline's Fabula relay first. Store these three values in a local
+environment file readable only by the author.
+
+```text
+WAYLINE_FABULA_ORIGIN=https://your-wayline-origin.example
+WAYLINE_FABULA_SECRET=<the separate 64-character hexadecimal key configured on Wayline>
+FS_DATABASE_URL=/absolute/path/to/the/database/used/by/Fabula/fabula.db
+```
+
+From the Fabula checkout, install the Node 20 dependencies and start the
+connector with the local environment file.
+
+```bash
+node --env-file=/absolute/path/to/wayline-fabula.env --import tsx src/wayline/connector.ts
+```
+
+Use `npm run wayline` if those variables are already loaded. Keep the
+connector running while using Wayline, and select the intended book and branch
+in Fabula. To verify the connection, ask Wayline “Hvilken bog og gren arbejder
+jeg på i Fabula?” Use a temporary database for creation tests.
+
+The connector opens no inbound port. It returns individual requested records
+and bounded excerpts to Wayline for the conversation. Ordinary structural
+creations have separate undoable entries in Fabula History. Wayline offers no
+scene-prose writes. Fabula's existing approval flow still applies to prose.
+
 ## Sample stories
 
 | Story | What it tests | Included material |

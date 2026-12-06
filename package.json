@@ -11,6 +11,7 @@
     "start": "npm run build && node --import tsx src/server/http.ts",
     "typecheck": "tsc --noEmit && tsc -p web --noEmit",
     "test": "node --import tsx --test src/test/*.test.ts",
+    "wayline": "node --import tsx src/wayline/connector.ts",
     "mcp": "node --import tsx src/mcp/server.ts",
     "smoke": "node --import tsx scripts/smoke.ts",
     "fixtures": "node --import tsx scripts/fixtures.ts",

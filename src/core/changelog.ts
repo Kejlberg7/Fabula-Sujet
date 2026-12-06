@@ -25,6 +25,8 @@ export interface Actor {
 }
 
 export interface TurnOptions {
+  /** Stable caller-supplied ID when an outer transaction can recover a retry. */
+  id?: string;
   branchId: string;
   actor: Actor;
   /** One line for the history screen. */
@@ -102,7 +104,7 @@ export class Session {
 
   static begin(store: Store, options: TurnOptions): Session {
     const { db } = store;
-    const id = newId();
+    const id = options.id ?? newId();
     db.insert(turn).values({
       id,
       branchId: options.branchId,

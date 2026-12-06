@@ -159,3 +159,10 @@ Two operations can write prose, and both ask for approval: `gem_scenetekst` asks
 | Export | `eksporter_bog` · `lav_backup` · `se_backup` · `genopret_backup` |
 
 `opdater` and `slet` accept an English table name from the model above. Creation is typed by record kind because the fields differ; an update means “this record, these fields.”
+
+
+## Wayline
+
+Wayline uses the same Danish vocabulary for **arbejdssted**, **bog**, **gren**,
+**person**, **plottråd**, **scene**, **event**, **resumé** and **skrivebord**.
+A local **forbindelse** (connector) retrieves requests from Wayline.

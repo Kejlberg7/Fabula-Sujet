@@ -51,9 +51,29 @@ Use `npm test`, `npm run build`, and `npm run dev` for local verification. Node 
 - Older ProseMirror anchors without stable codes remain readable through their stored target, but may not have the full current reference behavior.
 - Identities open their owner's person card; reveals are accessed from Dramaturgy and Alternatives. They do not yet have standalone detail pages.
 
+## Wayline pilot
+
+The reviewable pilot uses an outbound connector on the Fabula computer. It
+shares the desktop's selected work and branch and uses the existing writing
+desk and change-logged domain services. Available operations include scoped
+reading and creating people, plot threads, scenes and events. Each creation
+has its own history entry and a durable identifier for retry recovery. The
+existing author-approval path remains in charge of prose writes.
+
+Verified locally with the full application tests, typecheck and build. A
+temporary Fabula database, the running connector and the authenticated Wayline
+relay completed lookup, creation and replay over HTTP with synthetic model
+responses. Chrome rendered the resulting entry in Fabula's History. The normal
+text and voice routes were exercised with saved fixture requests or transcripts.
+Production HTTPS, a live conversation with the model, and a real story remain
+to be tried after review.
+
 ## Next action
 
-No implementation phase is active. The current request is complete when the English documentation is consistent and validated. Future development should begin with the intentionally deferred areas in phase 17, or with a newly agreed roadmap item.
+Review the two Wayline pilot branches before any integration or deployment.
+The production setup needs the Wayline database migration, a separate shared
+connector secret and the local connector pointed at the owner's existing
+Fabula database. Start with a read-only connection check.
 
 ## Continuation checklist for another agent
 
