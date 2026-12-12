@@ -1,9 +1,9 @@
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, sep } from 'node:path';
+import { dirname, sep } from 'node:path';
 import { sql } from 'drizzle-orm';
 import type { Store } from '../../db/client';
-import { archiveRoot } from '../attachments';
+import { archiveLocation, archiveRoot } from '../attachments';
 import { tablesByName } from '../tables';
 import { zipBytes, unzipBytes, type ZipEntry } from './zip';
 
@@ -116,7 +116,7 @@ export function backupBundle(store: Store): Bundle {
   const missing: string[] = [];
 
   for (const file of data.files) {
-    const path = root ? join(root, file.filePath) : null;
+    const path = root ? archiveLocation(root, file.filePath) : null;
     if (!path || !existsSync(path)) {
       missing.push(file.filePath);
       continue;
@@ -336,6 +336,13 @@ export function restoreBackup(
     );
   }
 
+  const root = archiveRoot(store);
+  const copies = root ? [...files].map(([name, bytes]) => {
+    const target = archiveLocation(root, name);
+    if (!target) throw new Error('Ugyldig sti i projektarkivet.');
+    return { target, bytes };
+  }) : [];
+
   let rows = 0;
   let tables = 0;
   store.db.transaction((tx) => {
@@ -349,8 +356,13 @@ export function restoreBackup(
       }
       if (incoming.length === 0) continue;
       tables += 1;
+      const available = new Set((store.sqlite.prepare(`pragma table_info("${name}")`).all() as { name: string }[])
+        .map((column) => column.name));
       for (const row of incoming) {
         const columns = Object.keys(row);
+        if (!columns.every((column) => available.has(column))) {
+          throw new Error(`Backuppen indeholder et ukendt felt i tabellen «${name}».`);
+        }
         store.sqlite.prepare(
           `insert into "${name}" (${columns.map((c) => `"${c}"`).join(', ')}) `
           + `values (${columns.map(() => '?').join(', ')})`,
@@ -360,21 +372,15 @@ export function restoreBackup(
     }
   });
 
-  let restored = 0;
-  const root = archiveRoot(store);
-  if (root) {
-    for (const [name, bytes] of files) {
-      const target = join(root, ...name.split('/'));
-      mkdirSync(dirname(target), { recursive: true });
-      writeFileSync(target, bytes);
-      restored += 1;
-    }
+  for (const { target, bytes } of copies) {
+    mkdirSync(dirname(target), { recursive: true });
+    writeFileSync(target, bytes);
   }
 
   return {
     rows,
     tables,
-    files: restored,
+    files: copies.length,
     worlds: (data.tables['world'] ?? []).map((row) => row['name'] as string),
   };
 }

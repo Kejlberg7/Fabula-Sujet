@@ -1,7 +1,6 @@
 import { existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { eq } from 'drizzle-orm';
-import { archiveRoot } from '../attachments';
+import { archiveLocation, archiveRoot } from '../attachments';
 import type { Store } from '../../db/client';
 import {
   chapter, entity, event, fact, law, scene, source, sourceLink, work,
@@ -110,8 +109,8 @@ export function sourceShelf(store: Store, ctx: Context): ShelfItem[] {
   const stateOf = (row: typeof source.$inferSelect): ShelfItem['fileState'] => {
     if (!row.filePath) return null;
     if (!root) return 'intet_arkiv';
-    const path = join(root, row.filePath);
-    if (!existsSync(path)) return 'mangler';
+    const path = archiveLocation(root, row.filePath);
+    if (!path || !existsSync(path)) return 'mangler';
     return row.byteSize != null && statSync(path).size !== row.byteSize ? 'beskadiget' : 'ok';
   };
 

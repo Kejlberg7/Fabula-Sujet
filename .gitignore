@@ -6,4 +6,7 @@ dist/
 *.db-shm
 *.db-wal
 .DS_Store
-.env
+.env*
+!.env.example
+.vercel/
+src/cloud/runtime-bundle.mjs

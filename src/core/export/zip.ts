@@ -121,11 +121,12 @@ export function zipBytes(entries: ZipEntry[], modified = new Date()): Buffer {
  * that only appears in front of the file is exactly the trick a hand-built
  * reader should not fall for.
  */
-export function unzipBytes(archive: Buffer): Map<string, Buffer> {
+export function unzipBytes(archive: Buffer, maxExpandedBytes?: number): Map<string, Buffer> {
   const start = findDirectory(archive);
   const count = archive.readUInt16LE(start.end + 10);
   const files = new Map<string, Buffer>();
   let at = start.offset;
+  let expanded = 0;
 
   for (let i = 0; i < count; i += 1) {
     if (archive.readUInt32LE(at) !== 0x02014b50) {
@@ -133,6 +134,7 @@ export function unzipBytes(archive: Buffer): Map<string, Buffer> {
     }
     const method = archive.readUInt16LE(at + 10);
     const compressedSize = archive.readUInt32LE(at + 20);
+    const expandedSize = archive.readUInt32LE(at + 24);
     const nameLength = archive.readUInt16LE(at + 28);
     const extraLength = archive.readUInt16LE(at + 30);
     const commentLength = archive.readUInt16LE(at + 32);
@@ -149,7 +151,17 @@ export function unzipBytes(archive: Buffer): Map<string, Buffer> {
     // A directory entry is a name ending in a slash and no bytes; it carries
     // nothing a restore needs, and the folders come back with their files.
     if (!name.endsWith('/')) {
-      files.set(name, method === 0 ? Buffer.from(payload) : inflateRawSync(payload));
+      if (maxExpandedBytes !== undefined) {
+        expanded += expandedSize;
+        if (expanded > maxExpandedBytes || files.has(name)) throw new Error('Arkivet indeholder for meget data eller gentagne filer.');
+      }
+      const bytes = method === 0 ? Buffer.from(payload)
+        : maxExpandedBytes === undefined ? inflateRawSync(payload)
+          : inflateRawSync(payload, { maxOutputLength: Math.max(1, expandedSize) });
+      if (maxExpandedBytes !== undefined && (bytes.byteLength !== expandedSize || crc32(bytes) !== archive.readUInt32LE(at + 16))) {
+        throw new Error('Arkivets indhold stemmer ikke med kontrolsummen.');
+      }
+      files.set(name, bytes);
     }
     at += 46 + nameLength + extraLength + commentLength;
   }

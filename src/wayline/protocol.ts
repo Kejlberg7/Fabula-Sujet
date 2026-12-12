@@ -25,13 +25,3 @@ export const commandSchema = z.discriminatedUnion('action', [
 ]);
 
 export type Command = z.infer<typeof commandSchema>;
-
-export const pollReply = z.strictObject({
-  version: z.literal(1),
-  job: z.strictObject({
-    id: z.uuid(),
-    lease: z.uuid(),
-    expiresAt: z.iso.datetime(),
-    command: z.unknown(),
-  }).nullable(),
-});

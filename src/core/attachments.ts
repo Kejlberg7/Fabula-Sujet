@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import {
   existsSync, mkdirSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync,
 } from 'node:fs';
-import { basename, dirname, extname, join, resolve } from 'node:path';
+import { basename, dirname, extname, join, resolve, sep } from 'node:path';
 import { eq } from 'drizzle-orm';
 import type { Store } from '../db/client';
 import { source } from '../db/schema';
@@ -89,10 +89,16 @@ export function archiveRoot(store: Store): string | null {
   return join(dirname(file), `${stem}-filer`);
 }
 
-/** The absolute path of a stored file, or null when there is no archive. */
+export function archiveLocation(root: string, filePath: string): string | null {
+  const parts = filePath.split(sep).join('/').split('/');
+  if (parts.some((part) => !part || part === '.' || part === '..' || /[\\\0]/u.test(part))) return null;
+  return join(root, ...parts);
+}
+
+/** The absolute path of a stored file, or null when there is no safe archive location. */
 export function attachedPath(store: Store, filePath: string): string | null {
   const root = archiveRoot(store);
-  return root ? join(root, filePath) : null;
+  return root ? archiveLocation(root, filePath) : null;
 }
 
 /**
@@ -136,7 +142,8 @@ export function attachBytes(
 
   const originalName = safeName(input.name);
   const filePath = join(input.sourceId, originalName);
-  const target = join(root, filePath);
+  const target = archiveLocation(root, filePath);
+  if (!target) throw new Error('Ugyldig sti i projektarkivet.');
   mkdirSync(dirname(target), { recursive: true });
   writeFileSync(target, input.bytes);
 
@@ -198,8 +205,8 @@ export function checkAttachments(store: Store, ctx: Context): AttachmentCheck[] 
     if (!root) {
       return { ...base, state: 'intet_arkiv', note: 'Databasen ligger kun i hukommelsen.' };
     }
-    const path = join(root, row.filePath!);
-    if (!existsSync(path)) {
+    const path = archiveLocation(root, row.filePath!);
+    if (!path || !existsSync(path)) {
       return { ...base, state: 'mangler', note: 'Filen ligger ikke i arkivet længere.' };
     }
     let bytes: Buffer;
@@ -278,7 +285,7 @@ export function detachFile(
 
   if (!input.removeFile) return { fileRemoved: false, filePath };
   const root = archiveRoot(store);
-  const path = root ? join(root, filePath) : null;
+  const path = root ? archiveLocation(root, filePath) : null;
   if (path && existsSync(path)) {
     rmSync(path);
     const folder = dirname(path);

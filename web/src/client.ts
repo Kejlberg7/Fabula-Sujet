@@ -15,7 +15,8 @@ export async function call<K extends keyof Api>(
     headers: { 'content-type': 'application/json' },
     body: JSON.stringify(input ?? null),
   });
-  const payload = await response.json() as { data?: unknown; error?: string };
+  const payload = await response.json() as { data?: unknown; error?: string; login?: boolean };
+  if (response.status === 401 && payload.login) window.location.replace('/login');
   if (!response.ok) throw new Error(payload.error ?? 'Noget gik galt.');
   return payload.data as Awaited<ReturnType<Api[K]>>;
 }

@@ -8,6 +8,7 @@ import { openStore } from '../db/client';
 import { readAttachment } from '../core/attachments';
 import { Workbench } from '../core/workbench';
 import { createApi, type Api } from './api';
+import { attachmentResponse } from './file-response';
 
 /**
  * One POST endpoint per route, and the built interface behind it.
@@ -60,21 +61,7 @@ export function createHttpApp(databaseUrl: string) {
   app.get('/api/fil/:sourceId', (c) => {
     try {
       const file = readAttachment(store, new Workbench(store).context(), c.req.param('sourceId'));
-      const name = encodeURIComponent(file.originalName);
-      // Kopieres til et rent ArrayBuffer: Node's Buffer kan ligge i delt
-      // hukommelse, og webstandardens svartype tager kun den ene slags.
-      const body = new Uint8Array(file.bytes);
-      return c.body(body, 200, {
-        'content-type': file.mimeType,
-        'content-length': String(body.byteLength),
-        'content-disposition':
-          `${file.inline ? 'inline' : 'attachment'}; filename*=UTF-8''${name}`,
-        'x-content-type-options': 'nosniff',
-        'content-security-policy':
-          "default-src 'none'; img-src 'self'; object-src 'none'; "
-          + "base-uri 'none'; form-action 'none'",
-        'cache-control': 'no-store',
-      });
+      return attachmentResponse(file);
     } catch (error) {
       return c.json({ error: error instanceof Error ? error.message : String(error) }, 404);
     }

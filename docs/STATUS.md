@@ -51,29 +51,21 @@ Use `npm test`, `npm run build`, and `npm run dev` for local verification. Node 
 - Older ProseMirror anchors without stable codes remain readable through their stored target, but may not have the full current reference behavior.
 - Identities open their owner's person card; reveals are accessed from Dramaturgy and Alternatives. They do not yet have standalone detail pages.
 
-## Wayline pilot
+## Fabula and Wayline cloud pilot
 
-The reviewable pilot uses an outbound connector on the Fabula computer. It
-shares the desktop's selected work and branch and uses the existing writing
-desk and change-logged domain services. Available operations include scoped
-reading and creating people, plot threads, scenes and events. Each creation
-has its own history entry and a durable identifier for retry recovery. The
-existing author-approval path remains in charge of prose writes.
+The hosted workbench reuses Fabula's API and creates a private owner session.
+Wayline calls a separate authenticated endpoint for scoped reads and four
+structural creations. SQLite history and archive bytes persist in a dedicated
+PostgreSQL database, with a row lock across each snapshot edit. The transfer
+tool verifies a physical SQLite backup and every attached file before import
+into an empty installation. The existing author-approval path remains in
+charge of proposed prose.
 
-Verified locally with the full application tests, typecheck and build. A
-temporary Fabula database, the running connector and the authenticated Wayline
-relay completed lookup, creation and replay over HTTP with synthetic model
-responses. Chrome rendered the resulting entry in Fabula's History. The normal
-text and voice routes were exercised with saved fixture requests or transcripts.
-Production HTTPS, a live conversation with the model, and a real story remain
-to be tried after review.
-
-## Next action
-
-Review the two Wayline pilot branches before any integration or deployment.
-The production setup needs the Wayline database migration, a separate shared
-connector secret and the local connector pointed at the owner's existing
-Fabula database. Start with a read-only connection check.
+Fixture tests use PostgreSQL to verify concurrent writes, duplicate receipts,
+owner and service authorization, attachment download and undo, and reads from
+a fresh application connection. The default local database's four worlds
+match the shipped sample names. Production must use the source database
+identified by the author. See the [deployment and transfer guide](CLOUD.md).
 
 ## Continuation checklist for another agent
 

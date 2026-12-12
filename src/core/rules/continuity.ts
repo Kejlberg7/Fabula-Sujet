@@ -1,11 +1,10 @@
 import { existsSync, statSync } from 'node:fs';
-import { join } from 'node:path';
 import { and, eq } from 'drizzle-orm';
 import {
   beat, disappearance, entityState, identity, participation, relationship,
   source, sourceLink, thread,
 } from '../../db/schema';
-import { archiveRoot } from '../attachments';
+import { archiveLocation, archiveRoot } from '../attachments';
 import { readingOrder } from '../queries/order';
 import { labelForTarget } from '../queries/sources';
 import { fingerprint, type Finding, type Rule, type Snapshot } from './kit';
@@ -335,9 +334,9 @@ export const attachmentMissing: Rule = {
     for (const row of snap.store.db.select().from(source)
       .where(eq(source.worldId, snap.ctx.worldId)).all()) {
       if (!row.filePath) continue;
-      const path = join(root, row.filePath);
+      const path = archiveLocation(root, row.filePath);
       const lifted = snap.lifted({ ruleCode: 'attachment_missing' });
-      const found = existsSync(path) ? statSync(path) : null;
+      const found = path && existsSync(path) ? statSync(path) : null;
       if (!found) {
         findings.push({
           ruleCode: 'attachment_missing', severity: 'warning',

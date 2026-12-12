@@ -21,9 +21,9 @@ const migrationsFolder = fileURLToPath(new URL('../../drizzle', import.meta.url)
  * defers them inside its own transaction rather than switching them off, so a
  * genuinely broken write still fails loudly.
  */
-export function openStore(url = process.env.FS_DATABASE_URL ?? './fabula.db'): Store {
+export function openStore(url = process.env.FS_DATABASE_URL ?? './fabula.db', options: { scratch?: boolean } = {}): Store {
   const sqlite = new Database(url);
-  sqlite.pragma('journal_mode = WAL');
+  sqlite.pragma(options.scratch ? 'journal_mode = DELETE' : 'journal_mode = WAL');
   sqlite.pragma('foreign_keys = ON');
   const db = drizzle(sqlite, { schema });
   migrate(db, { migrationsFolder });
