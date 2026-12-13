@@ -112,6 +112,10 @@ export function cloudHandler(config: Configuration, storage: CloudStorage) {
       const url = new URL(request.url);
       const { route, attachment } = pathFor(url);
       if (url.origin !== config.origin.origin) throw new RequestError(404, 'Denne adresse er ikke sat op til Fabula.');
+      if (route === 'release-revision' && request.method === 'GET') {
+        const sha = process.env.VERCEL_GIT_COMMIT_SHA ?? '';
+        return json({ revision: /^[a-f0-9]{40}$/.test(sha) ? sha : null, environment: process.env.VERCEL_ENV ?? null });
+      }
       if (route === 'wayline') {
         if (request.method !== 'POST') throw new RequestError(405, 'Send en anmodning til Fabula.');
         if (!config.waylineKey || !equals(request.headers.get('authorization') ?? '', `Bearer ${config.waylineKey}`)) {

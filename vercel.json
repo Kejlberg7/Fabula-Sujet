@@ -4,6 +4,7 @@
   "buildCommand": "npm run build",
   "installCommand": "npm ci && npm run build:cloud",
   "outputDirectory": "web/dist",
+  "git": { "deploymentEnabled": { "wayline-coding-*": false } },
   "regions": ["fra1"],
   "functions": {
     "api/cloud.js": { "includeFiles": "drizzle/**", "maxDuration": 30 }
